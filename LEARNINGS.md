@@ -26,6 +26,15 @@ One entry per session, newest at the top. Claude reads the latest entry to know 
 **What confused me:** The square brackets in the route line. C# is case-sensitive, so `name` is not the same as `Name`. A list needs the type inside the angle brackets, as in `List<Tutor>`.
 **Next:** Session 4, the real database with EF Core and migrations. Read about EF Core first.
 
+## Session 1: Setup  (DATE)
+**Built:** The tools are installed (Git, Node, the .NET 10 SDK and Docker). The project is a Git repo with the three planning files, pushed to a public GitHub repo, `tutor-planit`.
+**3 things I learned:**
+1. The .NET SDK is the toolkit used to build the platform.
+2. The .NET runtime is what runs the finished app. The SDK includes a runtime.
+3. `git init` creates a hidden `.git` folder that stores the project's history.
+**What confused me:** ___
+**Next:** Session 2, Hello, API.
+
 ## Session 2: Hello, API  (2026-12-07)
 **Built:** An ASP.NET Core Web API running on `http://localhost:5155`, returning JSON from the template endpoint.
 **3 things I learned:**
