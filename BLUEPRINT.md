@@ -11,14 +11,14 @@ C#, .NET, React, TypeScript and SQL properly.
 
 ```
  ┌────────────────────┐   HTTP + JSON   ┌─────────────────────┐   EF Core   ┌──────────────┐
- │  React + TypeScript│ ──────────────▶ │ ASP.NET Core Web API│ ──────────▶ │  SQL Server  │
+ │  React + TypeScript│ ──────────────▶ │ ASP.NET Core Web API│ ──────────▶ │  PostgreSQL  │
  │  (web/)            │ ◀────────────── │ (api/)  C#          │ ◀────────── │  (Docker)    │
  │  what users see    │                 │  rules + endpoints  │             │  the data    │
  └────────────────────┘                 └─────────────────────┘             └──────────────┘
 ```
 
 **One sentence for interviews:** "The React frontend calls a C# Web API, which uses
-Entity Framework Core to read and write a SQL Server database."
+Entity Framework Core to read and write a PostgreSQL database."
 
 ## 2. Tech stack
 
@@ -27,7 +27,7 @@ Entity Framework Core to read and write a SQL Server database."
 | Frontend | React + TypeScript, built with Vite | Most common frontend combination in job listings |
 | Backend | ASP.NET Core Web API on .NET 10 (LTS) | C# for the API; LTS means long-term support |
 | ORM | Entity Framework Core | Lets you work with tables as C# classes |
-| Database | SQL Server 2022 in Docker | Common pairing with .NET (fallback: MySQL via Homebrew) |
+| Database | PostgreSQL 16 in Docker | Official image runs natively on Apple Silicon (SQL Server would not run on this Mac; see decisions log) |
 | Version control | Git + GitHub (public repo) | Portfolio project |
 | Editor | VS Code + C# Dev Kit extension + Claude Code | |
 
@@ -147,23 +147,23 @@ Steps:
 
 ### Session 4: Real database
 
-**Goal:** The tutors come from SQL Server instead of the hard-coded list.
+**Goal:** The tutors come from PostgreSQL instead of the hard-coded list.
 
 Concepts: Docker containers, connection strings, `DbContext`, migrations, seed data.
 
 Steps:
-1. Run SQL Server in Docker (on Apple Silicon, turn on Rosetta in Docker Desktop's settings)
-2. Add the EF Core packages
+1. Run PostgreSQL 16 in Docker using the official `postgres` image, with a password and port 5432
+2. Add the EF Core packages, including the PostgreSQL provider (Npgsql)
 3. Create `AppDbContext` with `DbSet<Tutor>`
 4. Create and apply the first migration, and look at the table it creates
 5. Seed tutors, and change the controller to read from the database
-6. Write one SQL query yourself: `SELECT * FROM Tutors WHERE ...`
+6. Write one SQL query yourself: `SELECT * FROM "Tutors" WHERE ...` (PostgreSQL needs the double quotes, because EF Core names the table with a capital T)
 
 ⏸ **Check:** What is a migration, and why not just create the table by hand?
 ⏸ **Check:** Where should the connection string live, and why not in the code?
 
 **Done when:** the endpoint returns data from the database.
-**Commit:** `Store tutors in SQL Server with EF Core`
+**Commit:** `Store tutors in PostgreSQL with EF Core`
 
 ---
 
@@ -221,3 +221,4 @@ Concepts: `GET /api/tutors/{id}`, returning `404 Not Found`, React Router, URL p
 | 2026-12-06 | Start with a read-only tutor directory | Smallest slice that touches every layer |
 | 2026-12-06 | Build one feature through all layers before the next | See results every session; learn how the layers connect |
 | 2026-12-06 | Name the project `tutor-planit` | Matches the local folder; lowercase + hyphens for the GitHub URL |
+| 2026-12-08 | Switch the database from SQL Server to PostgreSQL 16 | The SQL Server image crashed (segmentation fault) under emulation on Apple Silicon, even with Rosetta-capable settings. PostgreSQL runs natively, and EF Core and SQL work the same way |
