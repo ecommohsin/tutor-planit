@@ -6,7 +6,7 @@ using api.Models;
 namespace api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/[Tutors]")]
 public class TutorsController : ControllerBase
 {
     private readonly AppDbContext _db;
