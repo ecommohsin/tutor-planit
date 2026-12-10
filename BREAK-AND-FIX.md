@@ -1,12 +1,14 @@
 # Break and fix: a senior dev walks you through it
 
-One file, everything in one place. Each exercise has the same five steps:
+One file, everything in one place. Every exercise is hands-on: you change something, then look at what the app does. Each exercise has the same steps:
 
-1. **Question:** predict before you touch anything.
-2. **Break it:** exactly what to change (and the prompt if you use AI).
-3. **What to look for:** the symptom, the error text, and the diff.
-4. **Diagnose:** how to read the problem (and the prompt if you use AI).
-5. **Fix it:** the fix (and the prompt if you use AI).
+1. **Predict:** write down what you think will happen before you touch anything.
+2. **Prompt:** the exact request to give Claude Code (or nothing, if the exercise only looks).
+3. **Look:** what to open in Chrome (`http://localhost:5155/...`) and what to read in the terminal. Write down what you see.
+4. **Explain:** why it happened, in two sentences, in your own words.
+5. **Fix:** the prompt that repairs it, then look in Chrome again.
+
+**Running the app for every exercise:** start the API in one terminal with `cd api && dotnet run`, and leave it running. When a change is made, stop it with `Ctrl+C` and start it again, so the new code is used.
 
 This replaces `PRACTICE.md` and `PRACTICE-WITH-AI.md`. Do each exercise a few times until it feels easy.
 
@@ -33,41 +35,50 @@ git restore .
 
 ## Exercise 1: The missing `api/`
 
-**Question:** If the route is `api/[controller]`, will `GET /tutors` work? What about `/api/tutors`, and `/API/Tutors`?
+**Question:** The route is `api/[controller]`. Will these three addresses work?
 
-**Break it:**
-- Open `api.http`. Add three requests: `/tutors`, `/api/tutors`, `/API/Tutors`.
-- AI prompt: "In `api.http`, add three GET requests for `/tutors`, `/api/tutors` and `/API/Tutors` on localhost:5155. Change nothing else."
+**Predict:** write `200` (works) or `404` (not found) next to each one:
+- `http://localhost:5155/tutors`
+- `http://localhost:5155/api/tutors`
+- `http://localhost:5155/API/Tutors`
 
-**What to look for:**
-- `/tutors` returns `404`.
-- `/api/tutors` and `/API/Tutors` return `200` with the list.
-- Diff: only `api.http`.
+**Prompt:** none. Nothing changes in this exercise.
 
-**Diagnose:** The route is `api/[controller]`, so the URL must start with `api/`. URLs are not case-sensitive, so `API/Tutors` still matches. A 404 means no route matched.
+**Look:**
+1. Start the API: `cd api && dotnet run`.
+2. In Chrome, open each address in its own tab.
+3. For `/tutors`, you should see a "404 Not Found" page.
+4. For `/api/tutors` and `/API/Tutors`, you should see the list of three tutors as JSON.
+5. Compare the JSON with your prediction. Which addresses did you get wrong, if any?
 
-**Fix it:** Nothing is broken. The fix is to request the right URL. Delete the `/tutors` request, or keep it as a reminder.
+**Explain:** The route is `api/[controller]`, so every URL has to start with `api/`. URLs aren't case-sensitive, so `API/Tutors` still matches. A 404 means no route matched the address.
+
+**Fix:** Nothing is broken. The lesson is to check the route before you check the code.
+
+**Later:** Once the React page is built (Session 5), the same list will show as a page, not just JSON.
 
 ---
 
 ## Exercise 2: The wrong brackets
 
-**Question:** What happens if the route is `[Route("api/[Tutors]")]`?
+**Question:** What happens if the route is `[Route("api/[Tutors]")]`? Will the app still start, and will `/api/tutors` still work?
 
-**Break it:**
-- In `TutorsController.cs`, change the route line to `[Route("api/[Tutors]")]`.
-- AI prompt: "In `TutorsController.cs`, change only the `[Route(...)]` line to `[Route("api/[Tutors]")]`. Change nothing else."
+**Predict:**
+- Does the app start without an error? (yes / no)
+- What does `http://localhost:5155/api/tutors` show: `200` or `404`?
 
-**What to look for:**
-- The app starts fine, but `/api/tutors` returns `404`.
-- Diff: one line in one file.
-- Nothing in the terminal says "error". That is what makes this bug sneaky.
+**Prompt:** `In TutorsController.cs, change only the [Route(...)] line to [Route("api/[Tutors]")]. Change nothing else.`
 
-**Diagnose:** Only `[controller]` is a real placeholder. `[Tutors]` is not recognised, so it does not become `Tutors`. No route matches the URL, so you get a 404.
-- AI prompt: "My route is `[Route("api/[Tutors]")]` and `/api/tutors` returns 404. Explain why in two sentences. Do not change files."
+**Look:**
+1. Stop the running API. Press `Ctrl+C` in its terminal, or tell me to stop it.
+2. Start it again with `cd api && dotnet run`, and watch the terminal.
+3. Refresh `http://localhost:5155/api/tutors` in Chrome.
+4. Check the terminal for any red error text. Write down what you see, or say that it's clean.
 
-**Fix it:** Change it back to `[Route("api/[controller]")]`.
-- AI prompt: "Fix only the Route attribute so `[controller]` is used as the placeholder. Change nothing else."
+**Explain:** Only `[controller]` is a real placeholder. `[Tutors]` isn't recognised, so it doesn't become `Tutors`. No route matches the address, so you get a 404. Nothing crashes, which is why this bug is easy to miss.
+
+**Fix:** `Fix only the Route attribute so [controller] is used as the placeholder. Change nothing else.`
+Restart the API, refresh the tab, and check that `/api/tutors` returns the list again.
 
 ---
 
