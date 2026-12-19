@@ -17,8 +17,18 @@ public class TutorsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<List<Tutor>> GetTutors()
+    public async Task<List<Tutor>> GetTutors(string? subject)
     {
-        return await _db.Tutors.ToListAsync();
+        // Start with the query for the whole table. Nothing runs yet.
+        var query = _db.Tutors.AsQueryable();
+
+        // Only add the filter when a subject was given.
+        if (!string.IsNullOrWhiteSpace(subject))
+        {
+            query = query.Where(t => t.Subject == subject);
+        }
+
+        // ToListAsync is the moment the SQL runs, with the filter included.
+        return await query.ToListAsync();
     }
 }
