@@ -31,4 +31,20 @@ public class TutorsController : ControllerBase
         // ToListAsync is the moment the SQL runs, with the filter included.
         return await query.ToListAsync();
     }
+
+    // GET /api/tutors/5 → the {id} in the route is passed in as the id parameter.
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Tutor>> GetTutor(int id)
+    {
+        // FindAsync looks up one row by its primary key (Id).
+        var tutor = await _db.Tutors.FindAsync(id);
+
+        // No tutor with that Id: answer 404 Not Found instead of an empty 200.
+        if (tutor is null)
+        {
+            return NotFound();
+        }
+
+        return tutor;
+    }
 }
